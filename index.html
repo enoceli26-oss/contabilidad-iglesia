@@ -1,0 +1,181 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Contabilidad Iglesia</title>
+<style>
+body{background:#111827;color:#f3f4f6;font-family:sans-serif;padding:20px;max-width:1150px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:20px;border-bottom:1px solid #374151;padding-bottom:15px}
+.ano-box{display:flex;align-items:center;gap:10px;background:#1f2937;padding:8px 15px;border-radius:8px;border:1px solid #3b82f6}
+.ano-box input{width:95px;font-size:18px;font-weight:bold;text-align:center;color:#93c5fd;border:1px solid #374151}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:20px}
+.card{background:#1f2937;padding:15px;border-radius:8px;border:1px solid #374151}
+.num{font-size:24px;font-weight:bold;color:#10b981;margin:5px 0}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+input,select,button{padding:8px;border-radius:5px;border:1px solid #374151;background:#111827;color:#fff;width:100%}
+button{background:#3b82f6;border:none;font-weight:bold;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:10px;border-bottom:1px solid #374151;text-align:left}
+tfoot td{background:#1e3a8a;font-weight:bold}
+.grp td{background:#374151;color:#93c5fd;font-weight:bold;padding:8px 10px}
+.in{color:#10b981}.gas{color:#ef4444}
+.tabs{display:flex;gap:10px;margin:20px 0;flex-wrap:wrap}
+.tab{background:#1f2937;padding:8px 15px;border-radius:5px;cursor:pointer;border:1px solid #374151}
+.tab.act{background:#3b82f6}
+.filtros{display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.filtros select{width:auto;min-width:150px}
+</style></head><body>
+<div class="top">
+<div><h1 style="margin:0">⛪ Contabilidad Iglesia</h1><small style="color:#9ca3af">Control por Año, 12 Meses y 5 Semanas</small></div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<div class="ano-box"><span style="font-weight:bold;color:#93c5fd">📅 Año de Trabajo:</span><input type="number" id="anoTrabajo" min="2000" max="2100" onchange="cambiarAnoTrabajo()"></div>
+<button style="width:auto;background:#10b981;color:#000" onclick="csv()">📥 Excel</button>
+<button style="width:auto;background:#4b5563" onclick="backup()">💾 Respaldo</button>
+<label style="background:#4b5563;padding:8px 12px;border-radius:5px;cursor:pointer;font-size:13px;font-weight:bold">📂 Cargar<input type="file" accept=".json" style="display:none" onchange="restaurar(event)"></label>
+</div></div>
+<div class="grid">
+<div class="card"><div>Semana Seleccionada</div><div class="num" id="sTot">$0.00</div><small id="sSub">In: $0 | Gas: $0</small></div>
+<div class="card"><div>Mes Seleccionado</div><div class="num" id="mTot">$0.00</div><small id="mSub">In: $0 | Gas: $0</small></div>
+<div class="card"><div>Total Año <span id="lblAnoCard"></span></div><div class="num" id="aTot">$0.00</div><small id="aSub">In: $0 | Gas: $0</small></div>
+<div class="card"><div>Total Histórico (Todos los años)</div><div class="num" id="hTot">$0.00</div><small id="hSub">In: $0 | Gas: $0</small></div>
+</div>
+<div class="card"><form id="formReg">
+<div><small>Fecha</small><input type="date" id="fec" required></div>
+<div><small>Concepto</small><select id="con"><option>Diezmos</option><option>Ofrenda General</option><option>Ofrenda Misionera</option><option>Ofrenda de Ministerio</option><option>Venta de Comida</option><option>Otra Actividad</option><option>Gasto Operativo</option></select></div>
+<div><small>Ministerio</small><select id="min"><option>Iglesia General</option><option>Damas</option><option>Caballeros</option><option>Jóvenes</option><option>Niños</option><option>Misiones</option></select></div>
+<div><small>Tipo</small><select id="tip"><option value="Ingreso">Ingreso (+)</option><option value="Gasto">Gasto (-)</option></select></div>
+<div><small>Monto ($)</small><input type="number" id="mon" step="0.01" required></div>
+<div><small>Detalle</small><input type="text" id="det" placeholder="Opcional"></div>
+<div><button type="submit">Guardar</button></div>
+</form></div>
+<div class="tabs">
+<div class="tab act" onclick="ver(0,this)">📋 Historial por Semanas</div>
+<div class="tab" onclick="ver(1,this)">📊 Por Concepto y Ministerio</div>
+<div class="tab" onclick="ver(2,this)">🍽️ Ventas de Comida</div>
+</div>
+<div class="card">
+<div class="filtros">
+<select id="fMes" onchange="render()">
+<option value="all">Todos los Meses (12)</option>
+<option value="1">01 - Enero</option><option value="2">02 - Febrero</option><option value="3">03 - Marzo</option>
+<option value="4">04 - Abril</option><option value="5">05 - Mayo</option><option value="6">06 - Junio</option>
+<option value="7">07 - Julio</option><option value="8">08 - Agosto</option><option value="9">09 - Septiembre</option>
+<option value="10">10 - Octubre</option><option value="11">11 - Noviembre</option><option value="12">12 - Diciembre</option>
+</select>
+<select id="fSem" onchange="render()">
+<option value="all">Todas las Semanas (1-5)</option>
+<option value="1">Semana 1 (Días 1-7)</option><option value="2">Semana 2 (Días 8-14)</option>
+<option value="3">Semana 3 (Días 15-21)</option><option value="4">Semana 4 (Días 22-28)</option>
+<option value="5">Semana 5 (Días 29-31)</option>
+</select>
+<select id="fMin" onchange="render()"><option value="all">Todos Ministerios</option><option>Iglesia General</option><option>Damas</option><option>Caballeros</option><option>Jóvenes</option><option>Niños</option><option>Misiones</option></select>
+</div>
+<div id="v0"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Ministerio</th><th>Detalle</th><th>Tipo</th><th>Monto</th><th></th></tr></thead><tbody id="tH"></tbody><tfoot id="pH"></tfoot></table></div>
+<div id="v1" style="display:none"><h3>Por Concepto</h3><table><thead><tr><th>Concepto</th><th>Ingresos</th><th>Gastos</th><th>Neto</th></tr></thead><tbody id="tC"></tbody><tfoot id="pC"></tfoot></table><h3>Por Ministerio</h3><table><thead><tr><th>Ministerio</th><th>Ingresos</th><th>Gastos</th><th>Neto</th></tr></thead><tbody id="tM"></tbody><tfoot id="pM"></tfoot></table></div>
+<div id="v2" style="display:none"><h3>Ventas de Comida</h3><table><thead><tr><th>Ministerio</th><th>Vendido</th><th>Insumos</th><th>Ganancia</th></tr></thead><tbody id="tCom"></tbody><tfoot id="pCom"></tfoot></table></div>
+</div>
+<script>
+var db = JSON.parse(localStorage.getItem("iglesia_ok") || "[]");
+var hoy = new Date(), anoAct = hoy.getFullYear(), mesAct = hoy.getMonth()+1, diaAct = hoy.getDate();
+var nombresMes = ["","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+document.getElementById("anoTrabajo").value = anoAct;
+document.getElementById("fec").value = anoAct+"-"+String(mesAct).padStart(2,"0")+"-"+String(diaAct).padStart(2,"0");
+
+function semMes(dia) { return dia <= 7 ? 1 : (dia <= 14 ? 2 : (dia <= 21 ? 3 : (dia <= 28 ? 4 : 5))); }
+function fmt(n) { return (n<0?"-":"")+"$"+Math.abs(n).toFixed(2); }
+function pFec(s) { var p = s.split("-"); return {a:Number(p), m:Number(p), d:Number(p), s:semMes(Number(p))}; }
+
+function cambiarAnoTrabajo() {
+    var aSel = Number(document.getElementById("anoTrabajo").value) || anoAct;
+    var fActual = document.getElementById("fec").value;
+    if(fActual && fActual.length === 10) {
+        document.getElementById("fec").value = aSel + fActual.slice(4);
+    }
+    render();
+}
+
+document.getElementById("formReg").addEventListener("submit", function(e) {
+    e.preventDefault();
+    var val = parseFloat(document.getElementById("mon").value);
+    if(!val) return;
+    var fecVal = document.getElementById("fec").value;
+    db.push({id:Date.now(), fec:fecVal, con:document.getElementById("con").value, min:document.getElementById("min").value, tip:document.getElementById("tip").value, mon:val, det:document.getElementById("det").value||"-"});
+    db.sort(function(a,b){ return a.fec.localeCompare(b.fec); });
+    localStorage.setItem("iglesia_ok", JSON.stringify(db));
+    document.getElementById("anoTrabajo").value = fecVal.slice(0,4);
+    document.getElementById("mon").value = ""; document.getElementById("det").value = "";
+    render();
+});
+
+function del(id) { if(confirm("¿Eliminar registro?")) { db = db.filter(function(x){ return x.id !== id; }); localStorage.setItem("iglesia_ok", JSON.stringify(db)); render(); } }
+
+function render() {
+    var fA = Number(document.getElementById("anoTrabajo").value) || anoAct;
+    document.getElementById("lblAnoCard").innerText = fA;
+    var fM = document.getElementById("fMes").value;
+    var fS = document.getElementById("fSem").value;
+    var fm = document.getElementById("fMin").value;
+    var mesRef = fM === "all" ? mesAct : Number(fM);
+    var semRef = fS === "all" ? semMes(diaAct) : Number(fS);
+
+    var sI=0,sG=0,mI=0,mG=0,aI=0,aG=0,tI=0,tG=0;
+    for(var i=0; i<db.length; i++) {
+        var r = db[i], m = Number(r.mon), f = pFec(r.fec), esI = r.tip==="Ingreso";
+        if(esI) tI+=m; else tG+=m;
+        if(f.a === fA) {
+            if(esI) aI+=m; else aG+=m;
+            if(f.m === mesRef) {
+                if(esI) mI+=m; else mG+=m;
+                if(f.s === semRef) { if(esI) sI+=m; else sG+=m; }
+            }
+        }
+    }
+    document.getElementById("sTot").innerText = fmt(sI-sG); document.getElementById("sSub").innerText = "Sem "+semRef+" ("+nombresMes[mesRef]+") | In: "+fmt(sI)+" | Gas: "+fmt(sG);
+    document.getElementById("mTot").innerText = fmt(mI-mG); document.getElementById("mSub").innerText = nombresMes[mesRef]+" "+fA+" | In: "+fmt(mI)+" | Gas: "+fmt(mG);
+    document.getElementById("aTot").innerText = fmt(aI-aG); document.getElementById("aSub").innerText = "Año "+fA+" | In: "+fmt(aI)+" | Gas: "+fmt(aG);
+    document.getElementById("hTot").innerText = fmt(tI-tG); document.getElementById("hSub").innerText = "Todos los años | In: "+fmt(tI)+" | Gas: "+fmt(tG);
+
+    var hHtml="", hI=0, hG=0, pC={}, pM={}, pCom={}, ultimoGrupo="";
+    for(var j=0; j<db.length; j++) {
+        var r = db[j], f = pFec(r.fec);
+        if(f.a !== fA) continue;
+        if(fM !== "all" && f.m !== Number(fM)) continue;
+        if(fS !== "all" && f.s !== Number(fS)) continue;
+        if(fm !== "all" && r.min !== fm) continue;
+        var m = Number(r.mon), esI = r.tip==="Ingreso";
+        if(esI) hI+=m; else hG+=m;
+        var grupo = nombresMes[f.m] + " " + f.a + " — Semana " + f.s;
+        if(grupo !== ultimoGrupo) { hHtml += "<tr class='grp'><td colspan='7'>📅 "+grupo+"</td></tr>"; ultimoGrupo = grupo; }
+        hHtml += "<tr><td>"+r.fec+"</td><td>"+r.con+"</td><td>"+r.min+"</td><td>"+r.det+"</td><td class='"+(esI?"in":"gas")+"'>"+r.tip+"</td><td class='"+(esI?"in":"gas")+"'>"+fmt(m)+"</td><td><button style='background:#ef4444;padding:3px 8px' onclick='del("+r.id+")'>X</button></td></tr>";
+        if(!pC[r.con]) pC[r.con]={i:0,g:0}; if(!pM[r.min]) pM[r.min]={i:0,g:0};
+        if(esI){ pC[r.con].i+=m; pM[r.min].i+=m; } else { pC[r.con].g+=m; pM[r.min].g+=m; }
+        if(r.con==="Venta de Comida") { if(!pCom[r.min]) pCom[r.min]={i:0,g:0}; if(esI) pCom[r.min].i+=m; else pCom[r.min].g+=m; }
+    }
+    document.getElementById("tH").innerHTML = hHtml || "<tr><td colspan='7'>No hay registros en el año "+fA+" con este filtro</td></tr>";
+    document.getElementById("pH").innerHTML = hHtml ? "<tr><td colspan='5'>TOTAL SELECCIÓN "+fA+" (In: "+fmt(hI)+" | Gas: "+fmt(hG)+")</td><td colspan='2'>Neto: "+fmt(hI-hG)+"</td></tr>" : "";
+    fill("tC","pC",pC); fill("tM","pM",pM); fill("tCom","pCom",pCom);
+}
+function fill(tb, pf, obj) {
+    var html="", sI=0, sG=0;
+    for(var k in obj) { sI+=obj[k].i; sG+=obj[k].g; html+="<tr><td>"+k+"</td><td class='in'>"+fmt(obj[k].i)+"</td><td class='gas'>"+fmt(obj[k].g)+"</td><td>"+fmt(obj[k].i-obj[k].g)+"</td></tr>"; }
+    document.getElementById(tb).innerHTML = html;
+    document.getElementById(pf).innerHTML = html ? "<tr><td>TOTAL</td><td class='in'>"+fmt(sI)+"</td><td class='gas'>"+fmt(sG)+"</td><td>"+fmt(sI-sG)+"</td></tr>" : "";
+}
+function ver(n, el) {
+    var tabs = document.querySelectorAll(".tab");
+    for(var i=0; i<tabs.length; i++) tabs[i].classList.remove("act");
+    el.classList.add("act");
+    for(var j=0; j<3; j++) document.getElementById("v"+j).style.display = (j===n) ? "block" : "none";
+}
+function csv() {
+    var fA = Number(document.getElementById("anoTrabajo").value) || anoAct;
+    var c="Ano,Mes,Semana,Fecha,Concepto,Ministerio,Tipo,Monto,Detalle\n";
+    for(var i=0; i<db.length; i++) { var r=db[i], f=pFec(r.fec); if(f.a===fA) c+=f.a+","+nombresMes[f.m]+",Semana "+f.s+","+r.fec+","+r.con+","+r.min+","+r.tip+","+r.mon+","+r.det+"\n"; }
+    var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"})); a.download="iglesia_"+fA+".csv"; a.click();
+}
+function backup() {
+    var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"})); a.download="respaldo_iglesia.json"; a.click();
+}
+function restaurar(e) {
+    var f=e.target.files; if(!f)return;
+    var r=new FileReader(); r.onload=function(ev){ try{ db=JSON.parse(ev.target.result); localStorage.setItem("iglesia_ok",JSON.stringify(db)); render(); alert("Respaldo cargado."); }catch(err){ alert("Archivo inválido."); } }; r.readAsText(f);
+}
+render();
+</script></body></html>
