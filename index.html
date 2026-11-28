@@ -66,7 +66,7 @@ tfoot td{background:#1e3a8a;font-weight:bold}
 </select>
 <select id="fMin" onchange="render()"><option value="all">Todos Ministerios</option><option>Iglesia General</option><option>Damas</option><option>Caballeros</option><option>Jóvenes</option><option>Niños</option><option>Misiones</option></select>
 </div>
-<div id="v0"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">📋 Historial Detallado de Movimientos</h3><button style="width:auto;background:#8b5cf6" onclick="window.print()">🖨️ Imprimir Historial</button></div><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Ministerio</th><th>Detalle</th><th>Tipo</th><th>Monto</th><th></th></tr></thead><tbody id="tH"></tbody><tfoot id="pH"></tfoot></table></div>
+<div id="v0" style="display:block;width:100%;overflow-x:auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">📋 Historial Detallado de Movimientos</h3><button style="width:auto;background:#8b5cf6" onclick="window.print()">🖨️ Imprimir Historial</button></div><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Ministerio</th><th>Detalle</th><th>Tipo</th><th>Monto</th><th></th></tr></thead><tbody id="tH"></tbody><tfoot id="pH"></tfoot></table></div>
 <div id="v1" style="display:none"><h3>Por Concepto</h3><table><thead><tr><th>Concepto</th><th>Ingresos</th><th>Gastos</th><th>Neto</th></tr></thead><tbody id="tC"></tbody><tfoot id="pC"></tfoot></table><h3>Por Ministerio</h3><table><thead><tr><th>Ministerio</th><th>Ingresos</th><th>Gastos</th><th>Neto</th></tr></thead><tbody id="tM"></tbody><tfoot id="pM"></tfoot></table></div>
 <div id="v2" style="display:none"><h3>Ventas de Comida</h3><table><thead><tr><th>Ministerio</th><th>Vendido</th><th>Insumos</th><th>Ganancia</th></tr></thead><tbody id="tCom"></tbody><tfoot id="pCom"></tfoot></table></div>
 </div>
@@ -135,7 +135,7 @@ function render() {
     var hHtml="", hI=0, hG=0, pC={}, pM={}, pCom={}, ultimoGrupo="";
     for(var j=0; j<db.length; j++) {
         var r = db[j], f = pFec(r.fec);
-        if(f.a !== fA) continue;
+        if(String(f.a) !== String(fA)) continue;
         if(fM !== "all" && f.m !== Number(fM)) continue;
         if(fS !== "all" && f.s !== Number(fS)) continue;
         if(fm !== "all" && r.min !== fm) continue;
