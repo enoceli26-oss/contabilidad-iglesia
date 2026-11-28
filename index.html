@@ -1,3 +1,75 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Contabilidad Iglesia</title>
+<style>
+body{background:#111827;color:#f3f4f6;font-family:sans-serif;padding:20px;max-width:1150px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:20px;border-bottom:1px solid #374151;padding-bottom:15px}
+.ano-box{display:flex;align-items:center;gap:10px;background:#1f2937;padding:8px 15px;border-radius:8px;border:1px solid #3b82f6}
+.ano-box input{width:95px;font-size:18px;font-weight:bold;text-align:center;color:#93c5fd;border:1px solid #374151}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:20px}
+.card{background:#1f2937;padding:15px;border-radius:8px;border:1px solid #374151}
+.num{font-size:24px;font-weight:bold;color:#10b981;margin:5px 0}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+input,select,button{padding:8px;border-radius:5px;border:1px solid #374151;background:#111827;color:#fff;width:100%}
+button{background:#3b82f6;border:none;font-weight:bold;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:10px;border-bottom:1px solid #374151;text-align:left}
+tfoot td{background:#1e3a8a;font-weight:bold}
+.grp td{background:#374151;color:#93c5fd;font-weight:bold;padding:8px 10px}
+.in{color:#10b981}.gas{color:#ef4444}
+.tabs{display:flex;gap:10px;margin:20px 0;flex-wrap:wrap}
+.tab{background:#1f2937;padding:8px 15px;border-radius:5px;cursor:pointer;border:1px solid #374151}
+.tab.act{background:#3b82f6}
+.filtros{display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.filtros select{width:auto;min-width:150px}
+@media print{body{background:#fff!important;color:#000!important}button,form,.tabs,.filtros,label{display:none!important}.card{background:#fff!important;border:1px solid #999!important}.solo-p{display:flex!important}table,th,td{border:1px solid #999!important;color:#000!important}}</style></head><body>
+<div class="top">
+<div><h1 style="margin:0">⛪ Contabilidad Iglesia</h1><small style="color:#9ca3af">Control por Año, 12 Meses y 5 Semanas</small></div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<div class="ano-box"><span style="font-weight:bold;color:#93c5fd">📅 Año de Trabajo:</span><input type="number" id="anoTrabajo" min="2000" max="2100" onchange="cambiarAnoTrabajo()"></div>
+<button style="width:auto;background:#10b981;color:#000" onclick="csv()">📥 Excel</button><button style="width:auto;background:#8b5cf6" onclick="window.print()">🖨️ Imprimir / PDF</button>
+<button style="width:auto;background:#4b5563" onclick="backup()">💾 Respaldo</button>
+<label style="background:#4b5563;padding:8px 12px;border-radius:5px;cursor:pointer;font-size:13px;font-weight:bold">📂 Cargar<input type="file" accept=".json" style="display:none" onchange="restaurar(event)"></label>
+</div></div>
+<div class="grid">
+<div class="card"><div>Semana Seleccionada</div><div class="num" id="sTot">$0.00</div><small id="sSub">In: $0 | Gas: $0</small></div>
+<div class="card"><div>Mes Seleccionado</div><div class="num" id="mTot">$0.00</div><small id="mSub">In: $0 | Gas: $0</small></div>
+<div class="card"><div>Total Año <span id="lblAnoCard"></span></div><div class="num" id="aTot">$0.00</div><small id="aSub">In: $0 | Gas: $0</small></div>
+<div class="card"><div>Total Histórico (Todos los años)</div><div class="num" id="hTot">$0.00</div><small id="hSub">In: $0 | Gas: $0</small></div>
+</div>
+<div class="card"><form id="formReg">
+<div><small>Fecha</small><input type="date" id="fec" required></div>
+<div><small>Concepto</small><select id="con"><option>Diezmos</option><option>Ofrenda General</option><option>Ofrenda Misionera</option><option>Ofrenda de Ministerio</option><option>Venta de Comida</option><option>Otra Actividad</option><option>Gasto Operativo</option></select></div>
+<div><small>Ministerio</small><select id="min"><option>Iglesia General</option><option>Damas</option><option>Caballeros</option><option>Jóvenes</option><option>Niños</option><option>Misiones</option></select></div>
+<div><small>Tipo</small><select id="tip"><option value="Ingreso">Ingreso (+)</option><option value="Gasto">Gasto (-)</option></select></div>
+<div><small>Monto ($)</small><input type="number" id="mon" step="0.01" required></div>
+<div><small>Detalle</small><input type="text" id="det" placeholder="Opcional"></div>
+<div><button type="submit">Guardar</button></div>
+</form></div>
+<div class="tabs">
+<div class="tab act" onclick="ver(0,this)">📋 Historial por Semanas</div>
+<div class="tab" onclick="ver(1,this)">📊 Por Concepto y Ministerio</div>
+<div class="tab" onclick="ver(2,this)">🍽️ Ventas de Comida</div>
+</div>
+<div class="card">
+<div class="filtros">
+<select id="fMes" onchange="render()">
+<option value="all">Todos los Meses (12)</option>
+<option value="1">01 - Enero</option><option value="2">02 - Febrero</option><option value="3">03 - Marzo</option>
+<option value="4">04 - Abril</option><option value="5">05 - Mayo</option><option value="6">06 - Junio</option>
+<option value="7">07 - Julio</option><option value="8">08 - Agosto</option><option value="9">09 - Septiembre</option>
+<option value="10">10 - Octubre</option><option value="11">11 - Noviembre</option><option value="12">12 - Diciembre</option>
+</select>
+<select id="fSem" onchange="render()">
+<option value="all">Todas las Semanas (1-5)</option>
+<option value="1">Semana 1 (Días 1-7)</option><option value="2">Semana 2 (Días 8-14)</option>
+<option value="3">Semana 3 (Días 15-21)</option><option value="4">Semana 4 (Días 22-28)</option>
+<option value="5">Semana 5 (Días 29-31)</option>
+</select>
+<select id="fMin" onchange="render()"><option value="all">Todos Ministerios</option><option>Iglesia General</option><option>Damas</option><option>Caballeros</option><option>Jóvenes</option><option>Niños</option><option>Misiones</option></select>
+</div>
+<div id="v0"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">📋 Historial Detallado de Movimientos</h3><button style="width:auto;background:#8b5cf6" onclick="window.print()">🖨️ Imprimir Historial</button></div><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Ministerio</th><th>Detalle</th><th>Tipo</th><th>Monto</th><th></th></tr></thead><tbody id="tH"></tbody><tfoot id="pH"></tfoot></table></div>
+<div id="v1" style="display:none"><h3>Por Concepto</h3><table><thead><tr><th>Concepto</th><th>Ingresos</th><th>Gastos</th><th>Neto</th></tr></thead><tbody id="tC"></tbody><tfoot id="pC"></tfoot></table><h3>Por Ministerio</h3><table><thead><tr><th>Ministerio</th><th>Ingresos</th><th>Gastos</th><th>Neto</th></tr></thead><tbody id="tM"></tbody><tfoot id="pM"></tfoot></table></div>
+<div id="v2" style="display:none"><h3>Ventas de Comida</h3><table><thead><tr><th>Ministerio</th><th>Vendido</th><th>Insumos</th><th>Ganancia</th></tr></thead><tbody id="tCom"></tbody><tfoot id="pCom"></tfoot></table></div>
+</div>
 <script>
 var db = JSON.parse(localStorage.getItem("iglesia_ok") || "[]");
 var hoy = new Date(), anoAct = hoy.getFullYear(), mesAct = hoy.getMonth()+1, diaAct = hoy.getDate();
@@ -13,20 +85,10 @@ function pFec(s) { var p = s.split("-"); return {a:Number(p), m:Number(p), d:Num
 function cambiarAnoTrabajo() {
     var aSel = Number(document.getElementById("anoTrabajo").value) || anoAct;
     var fActual = document.getElementById("fec").value;
-    if(fActual && fActual.length === 10) document.getElementById("fec").value = aSel + fActual.slice(4);
+    if(fActual && fActual.length === 10) {
+        document.getElementById("fec").value = aSel + fActual.slice(4);
+    }
     render();
-}
-
-function imprimirReporte() {
-    var fA = document.getElementById("anoTrabajo").value;
-    var fM = document.getElementById("fMes").value;
-    var fS = document.getElementById("fSem").value;
-    var fm = document.getElementById("fMin").value;
-    var txtMes = fM === "all" ? "Todos los meses" : nombresMes[Number(fM)];
-    var txtSem = fS === "all" ? "Todas las semanas" : "Semana " + fS;
-    var txtMin = fm === "all" ? "Todos los ministerios" : fm;
-    document.getElementById("printSubtitulo").innerText = "Año: " + fA + " | Mes: " + txtMes + " | " + txtSem + " | Filtro: " + txtMin + " (Generado el " + hoy.toLocaleDateString() + ")";
-    window.print();
 }
 
 document.getElementById("formReg").addEventListener("submit", function(e) {
@@ -81,7 +143,7 @@ function render() {
         if(esI) hI+=m; else hG+=m;
         var grupo = nombresMes[f.m] + " " + f.a + " — Semana " + f.s;
         if(grupo !== ultimoGrupo) { hHtml += "<tr class='grp'><td colspan='7'>📅 "+grupo+"</td></tr>"; ultimoGrupo = grupo; }
-        hHtml += "<tr><td>"+r.fec+"</td><td>"+r.con+"</td><td>"+r.min+"</td><td>"+r.det+"</td><td class='"+(esI?"in":"gas")+"'>"+r.tip+"</td><td class='"+(esI?"in":"gas")+"'>"+fmt(m)+"</td><td class='no-print'><button style='background:#ef4444;padding:3px 8px' onclick='del("+r.id+")'>X</button></td></tr>";
+        hHtml += "<tr><td>"+r.fec+"</td><td>"+r.con+"</td><td>"+r.min+"</td><td>"+r.det+"</td><td class='"+(esI?"in":"gas")+"'>"+r.tip+"</td><td class='"+(esI?"in":"gas")+"'>"+fmt(m)+"</td><td><button style='background:#ef4444;padding:3px 8px' onclick='del("+r.id+")'>X</button></td></tr>";
         if(!pC[r.con]) pC[r.con]={i:0,g:0}; if(!pM[r.min]) pM[r.min]={i:0,g:0};
         if(esI){ pC[r.con].i+=m; pM[r.min].i+=m; } else { pC[r.con].g+=m; pM[r.min].g+=m; }
         if(r.con==="Venta de Comida") { if(!pCom[r.min]) pCom[r.min]={i:0,g:0}; if(esI) pCom[r.min].i+=m; else pCom[r.min].g+=m; }
@@ -116,4 +178,4 @@ function restaurar(e) {
     var r=new FileReader(); r.onload=function(ev){ try{ db=JSON.parse(ev.target.result); localStorage.setItem("iglesia_ok",JSON.stringify(db)); render(); alert("Respaldo cargado."); }catch(err){ alert("Archivo inválido."); } }; r.readAsText(f);
 }
 render();
-</script></body></html>
+</script><div class="solo-p" style="display:none;margin-top:40px;justify-content:space-around;text-align:center"><div style="border-top:1px solid #000;width:200px;padding-top:5px">Tesorero(a)</div><div style="border-top:1px solid #000;width:200px;padding-top:5px">Pastor / Auditor</div></div></body></html>
